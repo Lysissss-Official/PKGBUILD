@@ -1,0 +1,192 @@
+# Contributor: diplomat
+# Maintainer: Julian Xhokaxhiu <https://julianxhokaxhiu.com>
+
+pkgname=open-webui
+pkgver=0.9.6
+pkgrel=100
+pkgdesc="Web UI and OpenAI API for various LLM runners, including Ollama"
+arch=('any')
+url="https://github.com/open-webui/open-webui"
+license=('BSD-3-Clause')
+depends=(
+    'python'
+    'ollama'
+
+    'docx2txt'
+    'python-accelerate'
+    'python-aiofiles'
+    'python-aiohttp'
+    'python-aiosqlite'
+    'python-alembic'
+    'python-argon2-cffi'
+    'python-asgiref'
+    'python-authlib'
+    'python-bcrypt'
+    'python-beautifulsoup4'
+    'python-black'
+    'python-boto3'
+    'python-brotli'
+    'python-brotlicffi'
+    'python-chardet'
+    'python-cryptography'
+    'python-einops'
+    'python-fake-useragent'
+    'python-fastapi'
+    'python-fpdf2'
+    'python-google-api-python-client'
+    'python-google-auth-httplib2'
+    'python-google-auth-oauthlib'
+    'python-googleapis-common-protos'
+    'python-httpx'
+    'python-itsdangerous'
+    'python-jose'
+    'python-langchain'
+    'python-langchain-text-splitters'
+    'python-ldap3'
+    'python-loguru'
+    'python-markdown'
+    'python-mimeparse'
+    'python-nltk'
+    'python-onnxruntime-cpu'
+    'python-openai'
+    'python-opencv'
+    'python-openpyxl'
+    'python-pandas'
+    'python-peewee'
+    'python-pillow'
+    'python-psutil'
+    'python-psycopg'
+    'python-pyarrow'
+    'python-pycrdt'
+    'python-pydantic'
+    'python-pydub'
+    'python-pyjwt'
+    'python-pymdown-extensions'
+    'python-pymysql'
+    'python-pypandoc'
+    'python-pypdf'
+    'python-python-multipart'
+    'python-pytube'
+    'python-pytz'
+    'python-redis'
+    'python-requests'
+    'python-sentence-transformers'
+    'python-socketio'
+    'python-soundfile'
+    'python-sqlalchemy'
+    'python-tiktoken'
+    'python-transformers'
+    'python-validators'
+    'python-xlrd'
+    'uvicorn'
+
+    # AUR
+    'python-aiocache'
+    'python-anthropic'
+    'python-apscheduler'
+    'python-async-timeout'
+    'python-azure-identity'
+    'python-azure-storage-blob'
+    'python-chromadb'
+    'python-ddgs'
+    'python-faster-whisper'
+    'python-ftfy'
+    'python-google-cloud-storage'
+    'python-google-genai'
+    'python-langchain-classic'
+    'python-langchain-community'
+    'python-mcp'
+    'python-msoffcrypto-tool'
+    'python-opensearch'
+    'python-peewee-migrate'
+    'python-pptx'
+    'python-pyxlsb'
+    'python-rank-bm25'
+    'python-rapidocr-onnxruntime'
+    'python-restrictedpython'
+    'python-sentencepiece'
+    'python-starlette-compress'
+    'python-starsessions'
+    'python-youtube-transcript-api'
+)
+optdepends=(
+    'tika-server'
+    'python-mariadb-connector: MariaDB backend'
+    'python-pgvector: PostgreSQL vector support'
+    'python-pymongo: MongoDB backend'
+    'python-pymilvus: Milvus backend'
+    'python-pinecone: Pinecone backend'
+    'python-qdrant-client: Qdrant backend'
+    'python-weaviate-client: Weaviate backend'
+    'python-elasticsearch: Elasticsearch backend'
+    'python-oracledb: Oracle backend'
+    'python-unstructured: Unstructured document parser'
+    'python-azure-search-documents: Azure AI Search backend'
+    'python-colbert-ai: ColBERT retrieval backend'
+)
+makedepends=(
+    'git'
+    'nodejs'
+    'npm'
+    'python-build'
+    'python-installer'
+    'python-hatchling'
+    'python-wheel'
+)
+conflicts=('open-webui-uv' 'open-webui-git' 'open-webui-openrc' 'open-webui-no-venv' 'open-webui-dinit')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/open-webui/open-webui/archive/refs/tags/v${pkgver}.tar.gz"
+        "${pkgname}.env"
+        "${pkgname}.override"
+        "${pkgname}.service"
+        "${pkgname}.install"
+        "${pkgname}.sysusers"
+        "${pkgname}.tmpfiles")
+sha256sums=('SKIP'
+            'ae29c92ae8f30565aa686e39cd05cd178266e3a6461ecbafe291829f675d6700'
+            '576562a1788303dbdf9e3df4239ea0c43cdab39276e48542f1550f6346dae8f1'
+            '8cde3e05a807e73f85d9c20183dd82dcfef7d2400d8bf3303bfef33641598b45'
+            'dbf2a9e54801e598ebf9656777318ecb09ceea37c3464b692389f1c900f46f1c'
+            'c22c0b924ff6ba983091b0b94b645c8fe22012170aa65e616e7c82711fed3821'
+            '7ee594b5c323a55851ff79b9addbf303f1e263f68ca66538e20e72694ae2a467')
+options=(!strip !debug)
+install="${pkgname}.install"
+
+prepare() {
+    cd "$srcdir/open-webui-$pkgver"
+
+    SHARP_IGNORE_GLOBAL_LIBVIPS=1 \
+        npm install --force
+}
+
+build() {
+    cd "$srcdir/open-webui-$pkgver"
+
+    SHARP_IGNORE_GLOBAL_LIBVIPS=1 \
+        python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$srcdir/open-webui-$pkgver"
+
+    python -m installer \
+        --destdir="$pkgdir" \
+        dist/*.whl
+
+    install -Dm644 "${srcdir}/${pkgname}.env" \
+        "${pkgdir}/etc/${pkgname}/environment"
+
+    install -Dm644 "${srcdir}/${pkgname}.override" \
+        "${pkgdir}/etc/${pkgname}/override"
+
+    install -Dm644 "${srcdir}/${pkgname}.service" \
+        "${pkgdir}/usr/lib/systemd/system/${pkgname}.service"
+
+    install -Dm644 "${srcdir}/${pkgname}.sysusers" \
+        "${pkgdir}/usr/lib/sysusers.d/${pkgname}.conf"
+
+    install -Dm644 "${srcdir}/${pkgname}.tmpfiles" \
+        "${pkgdir}/usr/lib/tmpfiles.d/${pkgname}.conf"
+
+    install -Dm644 LICENSE \
+        "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
